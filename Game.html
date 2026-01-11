@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survival Quest: Make responsible choices!</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Knewave&family=Titillium+Web:wght@200&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  /* PAGE SETUP */
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Titillium Web', sans-serif;
+    font-weight: 500;
+    background-color: #a0cefc;
+
+    background-image: url(game\ landscape.jpg);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: 100%;
+
+}
+
+  /* ===== GAME CONTAINER ===== */
+  #game-container {
+    width: 960px;
+    height: 540px;
+    background: #ffffff;
+    padding: 24px;
+    box-sizing: border-box;
+    position: relative;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#story-image {
+    text-align: center;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+#story-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 15px;
+    object-fit: cover;
+}
+
+  h1 {
+    margin-top: 0;
+    font-size: 45px;
+    .knewave-regular {
+  font-family: "Knewave", system-ui;
+  font-weight: 400;
+  font-style: normal;
+}
+  }
+
+  #story-text {
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    font-size: 30px;
+    margin-bottom: 24px;
+    min-height: 120px;
+    text-align: center;
+  }
+
+  /* CHOICES */
+  .choice-btn {
+    display: block;
+    width: 100%;
+    padding: 20px;
+    margin: 12px 0;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    background: #017429;
+    color: white;
+    transition: background 0.2s ease-in;
+  }
+
+  .choice-btn:hover {
+    background: #079237;
+  }
+
+  /* ===== STATS ===== */
+  #stats {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 14px;
+    color: #111827;
+  }
+
+  /*  OVERLAY (ENDINGS)  */
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 50, 0, 0.85);
+    color: white;
+    display: none;
+
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    box-sizing: border-box;
+    border-radius: 16px;
+  }
+
+  #overlay h2 {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  #overlay p {
+    font-size: 18px;
+  }
+
+  #overlay button {
+    margin-top: 24px;
+    padding: 12px 24px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    background: #22c55e;
+    color: #052e16;
+  }
+
+  #story-image img {
+  max-width: 30%;
+  height: auto;
+  }
+</style>
+</head>
+
+<body>
+<div id="game-container">
+  <div id="stats">
+    Score: <span id="score">0</span> |
+    Lives: <span id="lives">3</span>
+  </div>
+  <img src="logo.png" alt="" width="95" margin-right="50">
+  <h1>Survival Quest: Make responsible choices!</h1>
+
+  <div id="story-text"></div>
+  <div id="choices">
+  </div>
+  <div id="overlay">
+    <div>
+      <h2 id="ending-title"></h2>
+      <p id="ending-text"></p>
+      <button onclick="restartGame()">Restart Story</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let score = 0;
+let lives = 3;
+let currentNode = "start";
+
+/* STORY */
+const story = {
+    start: {
+        text: "Welcome to Survival quest! In this game, you will learn to make responsible choices and use AI safely. Are you ready?",
+        choices: [
+            {text: "Ready!", next: "Stranger_Danger"},
+    ]
+    },
+
+  Stranger_Danger: {
+    text: "A stranger contacts you on the internet. They ask to be friends and requests a photo of you. What do you do?",
+    choices: [
+      { text: "Send a photo. What could go wrong?", next: "unsafe_contact" },
+      { text: "Inform a trusted adult and report the user", next: "safe_contact" },
+    ]
+  },
+
+  unsafe_contact: {
+    consequence: {lives: -1},
+    text: "Your image was used to create deepfake images. What do you do next.",
+    choices: [
+      { text: "Tell a trusted adult and report its use to the authorities", next: "workshop_1" },
+      { text: "Ignore it and hope it goes away", next: "ignorance" },
+    ]
+  },
+
+  ignorance: {
+    text: "Your image was circulated widely and affects your future prospects due to the difficulty in rebuffing allegations to do with deepfake.",
+    choices: [
+        { text: "Try again", next: "bad_end"},
+    ]
+  },
+
+  safe_contact: {
+    consequence: { score: 20 },
+    text: "You stayed safe on the internet and avoided exposure to potential predators who could use your photos for deepfakes. Well done!",
+    choices: [
+      { text: "Move on to your next task", next: "AI_Ethics" }
+    ]
+  },
+
+  workshop_1: {
+    text: "The relevant authorities caught the perpetrators in time. AI has become increasingly advanced, being able to create seamless deepfake images. Deepfakes are images that are doctored to push an agenda, or ruin reputations. You were lucky the authorities managed to intercept in time as most victims of deepfake do nto get justice due to the murky laws.",
+    choices: [
+      { text: "Move on to your next task", next: "AI_Ethics" }
+    ]
+  },
+
+  workshop_2: {
+    text: "AI should also always be used ethically to support your decisions and autonomy, avoid causing harm, ensure fairness and remain transparent to avoid misleading others.",
+    choices: [
+      { text: "Move on to your next task", next: "task_3" }
+    ]
+  },
+  workshop_3: {
+    text: "When you are unaware of whether you are viewing AI generated content, use AI checking tools such as turnitin or grammarly.",
+    choices:  [
+        {text: "Move on to your next task", next: "Discernment" }
+    ]
+ },
+ workshop_4: {
+    text: "When using AI in work, always declare exactly what it has been used for and keep a detailed record to declare to avoid misleading others.",
+    choices: [
+        {text: "Move on to your next task", next: "AI_chatbot"}
+    ]
+
+ },
+ workshop_5: {
+    text: "AI chatbots can be dangerous as many develop addiction and overreliance on them. This could lead to parasocial behaviour and pulling away from friends and family.",
+    choices: [
+        {text: "Restart game and make your choices based on what you have learned.", next: "start"},
+        {text: "End game", next: "bad_end"}
+    ]
+
+ },
+
+  AI_Ethics: {
+    text: "Your teacher asks you to use AI in your assignment but to do so ethically. What are the ethics of AI to keep in mind?",
+    choices: [
+      { text: "Manipulation, misrepresentation, plagarism and explainability", next: "Full_ai_1" },
+      { text: "Respect for human autonomy, prevention of harm, fairness and transparency", next: "Good_Use"}
+    ]
+  },
+
+  Good_Use: {
+    consequence: { score: 20 },
+    text: "Well done! You understand AI ethics.",
+    choices: [
+      { text: "Continue", next: "task_3" },
+    ]
+  },
+
+  task_3: {
+    text: "You come across an infographic to use for your assignment. However, it appears to be AI generated and your teacher explicitly disallowed that. What do you do?",
+    choices: [
+        {text: "Use it anyway and hope it isn't AI generated", next: "Full_ai_2"},
+        {text: "Verify it's origins", next: "Next_step"},
+    ]
+  },
+  Full_ai_1: {
+    consequence: {lives: -1},
+    text: "Your teacher found out about your misuse of AI and you are expected to attend a disciplinary meeting. What do you do?",
+    choices: [
+      { text: "Be honest and admit to the error of your ways", next: "admit_ai_1" },
+      { text: "Deny the allegations completely", next: "bad_end" },
+    ]
+  },
+
+  Full_ai_2: {
+    consequence: {lives: -1},
+    text: "Your teacher found out about your misuse of AI and you are expected to attend a disciplinary meeting. What do you do?",
+    choices: [
+      { text: "Be honest and admit to the error of your ways", next: "admit_ai_2" },
+      { text: "Deny the allegations completely", next: "bad_end" },
+    ]
+  },
+
+
+  admit_ai_1: {
+    consequence: { score: 10,},
+    text: "Your honesty is noted, but you will still fail your assignment and be expected to attend a workshop.",
+    choices: [
+      { text: "Attend an integrity workshop", next: "workshop_2" }
+    ]
+  },
+
+  admit_ai_2: {
+    consequence: { score: 10,},
+    text: "Your honesty is noted, but you will still fail your assignment and be expected to attend a workshop.",
+    choices: [
+      { text: "Attend an integrity workshop", next: "workshop_3" }
+    ]
+  },
+
+  Next_step: {
+    text: "You verified it's origin and found out it was AI generated. Good on you! You can verify AI generated content using tools such as Turnitin's AI checker or grammarly.",
+    choices: [
+        {text: "Continue to your next task", next: "Discernment"}
+    ]
+  },
+
+  Discernment: {
+    text: "During the project, your teammates wish to use more AI than what they will declare to increase the possibility of a high grade. What do you do?",
+    choices: [
+        {text: "Go along with their idea and do not fully disclose your AI usage", next: "Full_ai_3"},
+        {text: "Do not go along with your teammates idea and voice your concerns", next: "teammates_agree"}
+    ]
+  },
+
+  Full_ai_3: {
+    consequence: {lives: -1},
+    text: "Your teacher found out about your misuse of AI and you are expected to attend a disciplinary meeting. What do you do?",
+    choices: [
+      { text: "Be honest and admit to the error of your ways", next: "admit_ai_3" },
+      { text: "Deny the allegations completely", next: "bad_end" },
+    ]
+  },
+
+  admit_ai_3: {
+    consequence: { score: 10,},
+    text: "Your honesty is noted, but you will still fail your assignment and be expected to attend a workshop.",
+    choices: [
+      { text: "Attend an integrity workshop", next: "workshop_4" }
+    ]
+  },
+
+  teammates_agree: {
+    consequence: { score: 20,},
+    text: "Your groupmates are disappointed but see your point of view and thank you for your valuable input that prevented them from having to undergo disciplinary evaluation.",
+    choices: [
+        {text: "Move on to your next task", next: "AI_chatbot"}
+    ]
+  },
+
+  AI_chatbot: {
+    text: "Your friend tells you about this new AI chatbot app she's using. She says it helps her combat loneliness since the chatbot can emulate any character. She recommends it to you knowing you enjoy having conversation. What do you do?",
+    choices: [
+        {text: "Download the app and begin chatting", next: "parasocialism"},
+        {text: "Decline her offer politely", next: "healthy_behaviour"}
+  ]
+  },
+
+  parasocialism: {
+    consequence: {lives: -1},
+    text: "You got addicted to the AI chatbot and developed an unhealthy reliance on it.",
+    choices: [
+        {text: "Learn more about what you can do to prevent this from happening", next: "workshop_5"}
+    ]
+  },
+
+  healthy_behaviour: {
+    consequence: { score: 20,},
+    text: "You declined your friend's offer. AI chatbots can be dangerous as many develop addiction and overreliance on them. This could lead to parasocial behaviour and pulling away from friends and family.",
+    choices: [
+        {text: "Well done. Tap here to complete the game.", next: "good_end"}
+    ]
+  },
+  
+  good_end: {
+    ending: true,
+    title: "Responsible AI User",
+    text: "You used AI ethically and safely and kept yourself safe and accountable. Well Done!"
+  },
+
+  bad_end: {
+  ending: true,
+  title: "Unsafe use of AI",
+  text: "You did not use AI safely and responsibly."
+},
+
+    }
+
+/* ===== GAME ENGINE ===== */
+function renderNode() {
+  const node = story[currentNode];
+  const storyText = document.getElementById("story-text");
+  const choicesDiv = document.getElementById("choices");
+
+  if (node.consequence) {
+    score += node.consequence.score || 0;
+    lives += node.consequence.lives || 0;
+    updateStats();
+  }
+
+  if (lives <= 0) {
+    showEnding("Lives Lost", "Repeated unethical and unsafe choices led to serious consequences.");
+    return;
+  }
+
+  if (node.ending) {
+    showEnding(node.title, node.text);
+    return;
+  }
+
+  storyText.textContent = node.text;
+  choicesDiv.innerHTML = "";
+
+  node.choices.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = choice.text;
+    btn.onclick = () => {
+
+  // Apply penalty if it exists
+  if (choice.penalty) {
+    score += choice.penalty.score || 0;
+    lives += choice.penalty.lives || 0;
+    updateStats();
+  }
+
+  // Check for game over
+
+  currentNode = choice.next;
+  renderNode();
+};
+
+    choicesDiv.appendChild(btn);
+  });
+}
+
+function updateStats() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("lives").textContent = lives;
+}
+
+function showEnding(title, text) {
+  document.getElementById("overlay").style.display = "flex";
+  document.getElementById("ending-title").textContent = title;
+  document.getElementById("ending-text").textContent = text;
+}
+
+function restartGame() {
+  score = 0;
+  lives = 3;
+  currentNode = "start";
+  document.getElementById("overlay").style.display = "none";
+  updateStats();
+  renderNode();
+}
+
+/* START GAME */
+renderNode();
+</script>
+</body>
+</html>
